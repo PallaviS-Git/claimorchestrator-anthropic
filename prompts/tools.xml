@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tool_prompts version="1.0">
+  <instruction>
+    Use Claude tool calling for external actions. Parse tool results as JSON.
+    After all required tools run, emit one JSON object as your final structured output.
+  </instruction>
+
+  <tool name="policy_lookup">
+    <purpose>Retrieve policy coverage_limit and deductible for a customer.</purpose>
+    <input>
+      <field name="customer_id" type="string" required="true"/>
+    </input>
+    <output schema="PolicyLookupOutput">
+      <field name="policy_active" type="boolean"/>
+      <field name="coverage_limit" type="number"/>
+      <field name="deductible" type="number"/>
+    </output>
+    <example>
+      {"customer_id": "CUS-921"}
+    </example>
+  </tool>
+
+  <tool name="fraud_check">
+    <purpose>External fraud API; fallback uses cached model on failure.</purpose>
+    <input>
+      <field name="customer_id" type="string" required="true"/>
+      <field name="claim_id" type="string" required="true"/>
+      <field name="incident_description" type="string" required="false"/>
+      <field name="estimated_damage" type="number" required="false"/>
+    </input>
+    <output schema="FraudCheckOutput">
+      <field name="risk_score" type="number" min="0" max="1"/>
+      <field name="signals" type="array"/>
+      <field name="recommendation" type="string"/>
+    </output>
+  </tool>
+
+  <tool name="ocr_extract">
+    <purpose>Extract text from PDF or image documents.</purpose>
+    <input>
+      <field name="document_path" type="string" required="true"/>
+      <field name="provider" type="string" enum="primary,fallback" required="false"/>
+    </input>
+    <output schema="OcrOutput">
+      <field name="extracted_text" type="string"/>
+      <field name="confidence" type="number"/>
+      <field name="fields" type="object"/>
+    </output>
+    <retry>
+      Retry up to 3 times; set provider=fallback when confidence below threshold.
+    </retry>
+  </tool>
+
+  <tool name="claim_database_search">
+    <purpose>Semantic search, duplicate detection, historical payouts.</purpose>
+    <input>
+      <field name="query" type="string" required="true"/>
+      <field name="customer_id" type="string" required="false"/>
+      <field name="duplicate_check" type="boolean" required="false"/>
+    </input>
+    <output schema="ClaimSearchOutput">
+      <field name="matches" type="array"/>
+      <field name="duplicate_detected" type="boolean"/>
+      <field name="total_historical_payout" type="number"/>
+    </output>
+  </tool>
+
+  <tool name="email_notification">
+    <purpose>Send customer email or internal escalation alert.</purpose>
+    <input>
+      <field name="recipient" type="string" required="true"/>
+      <field name="subject" type="string" required="true"/>
+      <field name="body" type="string" required="true"/>
+      <field name="escalation_alert" type="boolean" required="false"/>
+    </input>
+    <output schema="EmailNotificationOutput">
+      <field name="message_id" type="string"/>
+      <field name="sent" type="boolean"/>
+    </output>
+  </tool>
+</tool_prompts>

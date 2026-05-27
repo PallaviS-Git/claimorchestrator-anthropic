@@ -1,0 +1,37 @@
+[project]
+name = "claimorchestrator-anthropic"
+version = "1.0.0"
+description = "Multi-agent insurance claims resolution using Anthropic SDK and Claude tool use"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.49.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    "httpx>=0.28.0",
+    "aiosqlite>=0.20.0",
+    "redis>=5.2.0",
+    "structlog>=24.4.0",
+    "python-dotenv>=1.0.0",
+    "jinja2>=3.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

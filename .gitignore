@@ -147,6 +147,10 @@ activemq-data/
 # SageMath parsed files
 *.sage.py
 
+# Local data
+data/*.db
+logs/*.log
+
 # Environments
 .env
 .envrc

@@ -1,0 +1,92 @@
+{
+  "version": "1.0",
+  "instruction_format": "json",
+  "tools": [
+    {
+      "name": "policy_lookup",
+      "when_to_use": "Before payout estimation or when policy limits/deductible are unknown.",
+      "input_example": { "customer_id": "CUS-921" },
+      "output_schema": "PolicyLookupOutput",
+      "response_format": {
+        "policy_active": "boolean",
+        "coverage_limit": "number",
+        "deductible": "number"
+      }
+    },
+    {
+      "name": "fraud_check",
+      "when_to_use": "After intake; reassess when claim_search finds duplicates.",
+      "input_example": {
+        "customer_id": "CUS-921",
+        "claim_id": "CLM-1001",
+        "incident_description": "Rear-end collision",
+        "estimated_damage": 4800
+      },
+      "output_schema": "FraudCheckOutput",
+      "response_format": {
+        "risk_score": "number 0-1",
+        "signals": "string[]",
+        "recommendation": "clear|monitor|investigate|block"
+      }
+    },
+    {
+      "name": "ocr_extract",
+      "when_to_use": "For each uploaded document; retry with provider=fallback if confidence low.",
+      "input_example": {
+        "document_path": "repair_invoice.pdf",
+        "provider": "primary"
+      },
+      "output_schema": "OcrOutput",
+      "response_format": {
+        "extracted_text": "string",
+        "confidence": "number 0-1",
+        "fields": "object"
+      }
+    },
+    {
+      "name": "claim_database_search",
+      "when_to_use": "Duplicate detection and fraud reassessment loops.",
+      "input_example": {
+        "query": "rear-end collision bumper",
+        "customer_id": "CUS-921",
+        "duplicate_check": true
+      },
+      "output_schema": "ClaimSearchOutput",
+      "response_format": {
+        "matches": "ClaimSearchMatch[]",
+        "duplicate_detected": "boolean",
+        "total_historical_payout": "number"
+      }
+    },
+    {
+      "name": "human_approval",
+      "when_to_use": "Queue or record human adjuster decisions on escalation.",
+      "input_example": {
+        "action": "approve",
+        "comments": "Verified in person",
+        "override_recommendation": true
+      },
+      "output_schema": "HumanApprovalOutput",
+      "response_format": {
+        "recorded": "boolean",
+        "action": "string"
+      }
+    },
+    {
+      "name": "email_notification",
+      "when_to_use": "After final decision for customer comms or adjuster escalation.",
+      "input_example": {
+        "recipient": "customer@example.com",
+        "subject": "Claim CLM-1001 update",
+        "body": "Your claim has been approved.",
+        "escalation_alert": false
+      },
+      "output_schema": "EmailNotificationOutput",
+      "response_format": {
+        "message_id": "string",
+        "sent": "boolean"
+      }
+    }
+  ],
+  "agent_output_rule": "After tool calls complete, respond with a single JSON object matching the agent output schema. Do not wrap in markdown unless asked."
+}
