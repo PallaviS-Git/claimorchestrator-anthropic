@@ -47,6 +47,13 @@ class ClaimStatusResponse(BaseModel):
     degraded_mode: bool = False
 
 
+class ClaimListResponse(BaseModel):
+    total: int
+    limit: int
+    offset: int
+    claims: list[ClaimStatusResponse]
+
+
 def _require_orch() -> ClaimWorkflowOrchestrator:
     if orch is None:
         raise HTTPException(503, "Orchestrator not initialized")
@@ -63,6 +70,33 @@ async def submit_claim(claim: ClaimInput) -> ClaimStatusResponse:
     o = _require_orch()
     state = await o.start_claim(ClaimSubmission(claim=claim))
     return _status_response(state)
+
+
+@app.get("/claims", response_model=ClaimListResponse)
+async def list_claims(
+    limit: int = 50,
+    offset: int = 0,
+    status: str | None = None,
+) -> ClaimListResponse:
+    """List all claims with optional status filter and pagination."""
+    o = _require_orch()
+    if status:
+        try:
+            ClaimStatus(status)
+        except ValueError as exc:
+            raise HTTPException(
+                400,
+                f"Invalid status: {status}. Use: pending, in_progress, "
+                "awaiting_human, completed, failed",
+            ) from exc
+    total = await o.count_claims(status=status)
+    claims = await o.list_claims(limit=limit, offset=offset, status=status)
+    return ClaimListResponse(
+        total=total,
+        limit=limit,
+        offset=offset,
+        claims=[_status_response(c) for c in claims],
+    )
 
 
 @app.get("/claims/{claim_id}", response_model=ClaimStatusResponse)

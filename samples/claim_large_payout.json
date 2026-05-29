@@ -1,0 +1,17 @@
+{
+  "claim": {
+    "claim_id": "CLM-LARGE-001",
+    "customer_id": "CUS-LOW",
+    "policy_type": "Auto",
+    "incident_description": "Major front-end collision requiring extensive repairs",
+    "estimated_damage": 15000,
+    "documents": ["repair_invoice.pdf"],
+    "policy_number": "POL-AUTO-LOW",
+    "incident_date": "2025-05-12",
+    "claimant_name": "Jane Doe"
+  },
+  "customer_history": {
+    "prior_claims_count": 0,
+    "tenure_years": 5
+  }
+}

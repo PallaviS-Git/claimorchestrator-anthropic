@@ -111,6 +111,17 @@ class ClaimWorkflowOrchestrator:
     async def list_escalations(self, limit: int = 50) -> list[ClaimWorkflowState]:
         return await self.state.list_awaiting_human(limit)
 
+    async def list_claims(
+        self,
+        limit: int = 100,
+        offset: int = 0,
+        status: str | None = None,
+    ) -> list[ClaimWorkflowState]:
+        return await self.state.list_claims(limit=limit, offset=offset, status=status)
+
+    async def count_claims(self, status: str | None = None) -> int:
+        return await self.state.count_claims(status=status)
+
     async def run(self, state: ClaimWorkflowState) -> ClaimWorkflowState:
         tracer = WorkflowTracer(state.claim_id)
 

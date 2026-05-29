@@ -69,6 +69,17 @@ class StateManager:
 
         return await self._sqlite.list_by_status(ClaimStatus.AWAITING_HUMAN.value, limit)
 
+    async def list_claims(
+        self,
+        limit: int = 100,
+        offset: int = 0,
+        status: str | None = None,
+    ) -> list[ClaimWorkflowState]:
+        return await self._sqlite.list_all(limit=limit, offset=offset, status=status)
+
+    async def count_claims(self, status: str | None = None) -> int:
+        return await self._sqlite.count_all(status=status)
+
     @property
     def sqlite_store(self) -> SQLiteStateStore:
         return self._sqlite

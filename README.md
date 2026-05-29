@@ -54,11 +54,41 @@ uvicorn mocks.api_server:app --port 8001
 pytest tests/ -v
 ```
 
+## Sample claims (`samples/`)
+
+Use offline mocks (`USE_MOCK_APIS=true`, `USE_MOCK_AGENTS=true`). Each file is a `ClaimSubmission` JSON. Use a unique `claim_id` per run if re-testing the same scenario.
+
+| File | Scenario | Expected outcome |
+|------|----------|------------------|
+| `sample_claim.json` | Default auto-approve (same as below) | `completed` / approve |
+| `claim_auto_approve.json` | `CUS-LOW`, low damage, full fields | Auto-approve → `DONE` |
+| `claim_fraud_escalation.json` | `CUS-921`, ~$4800, rear-end collision | Fraud escalation → `awaiting_human` |
+| `claim_large_payout.json` | `CUS-LOW`, `estimated_damage` 15000 | Large payout escalation → human review |
+| `claim_incomplete_intake.json` | Missing date, name, policy, no documents | Intake retry loop |
+
+```bash
+python scripts/run_claim.py samples/claim_auto_approve.json
+python scripts/run_claim.py samples/claim_fraud_escalation.json
+python scripts/run_claim.py samples/claim_large_payout.json
+python scripts/run_claim.py samples/claim_incomplete_intake.json
+```
+
+After fraud or large-payout escalation, resume via API:
+
+```bash
+curl -X POST http://localhost:8000/claims/CLM-FRAUD-001/human-review ^
+  -H "Content-Type: application/json" ^
+  -d "{\"action\": \"approve\", \"comments\": \"Adjuster verified\"}"
+```
+
+Mock customers: `CUS-LOW` (low fraud), `CUS-921` (elevated fraud signals). OCR mock text is defined for `repair_invoice.pdf` in `tools/mocks.py`.
+
 ## API endpoints
 
 | Method | Path | Description |
 |--------|------|-------------|
 | POST | `/claims` | Start new claim workflow |
+| GET | `/claims` | List all claims (`?limit=50&offset=0&status=completed`) |
 | GET | `/claims/{id}` | Get status |
 | POST | `/claims/{id}/human-review` | Submit adjuster decision |
 | GET | `/claims/{id}/audit` | Full audit log |

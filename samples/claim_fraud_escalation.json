@@ -1,0 +1,18 @@
+{
+  "claim": {
+    "claim_id": "CLM-FRAUD-001",
+    "customer_id": "CUS-921",
+    "policy_type": "Auto",
+    "incident_description": "Rear-end collision bumper damage",
+    "estimated_damage": 4800,
+    "documents": ["repair_invoice.pdf"],
+    "policy_number": "POL-AUTO-921",
+    "incident_date": "2025-05-10",
+    "claimant_name": "John Smith"
+  },
+  "customer_history": {
+    "prior_claims_count": 2,
+    "tenure_years": 3,
+    "notes": "Multiple prior claims on file"
+  }
+}

@@ -73,13 +73,37 @@ class SQLiteStateStore:
         return ClaimWorkflowState.model_validate_json(row[0])
 
     async def list_by_status(self, status: str, limit: int = 50) -> list[ClaimWorkflowState]:
+        return await self.list_all(limit=limit, status=status)
+
+    async def list_all(
+        self,
+        limit: int = 100,
+        offset: int = 0,
+        status: str | None = None,
+    ) -> list[ClaimWorkflowState]:
+        query = "SELECT state_json FROM claim_states"
+        params: list = []
+        if status:
+            query += " WHERE status = ?"
+            params.append(status)
+        query += " ORDER BY updated_at DESC LIMIT ? OFFSET ?"
+        params.extend([limit, offset])
+
         async with aiosqlite.connect(self.db_path) as db:
-            async with db.execute(
-                "SELECT state_json FROM claim_states WHERE status = ? LIMIT ?",
-                (status, limit),
-            ) as cursor:
+            async with db.execute(query, params) as cursor:
                 rows = await cursor.fetchall()
         return [ClaimWorkflowState.model_validate_json(r[0]) for r in rows]
+
+    async def count_all(self, status: str | None = None) -> int:
+        query = "SELECT COUNT(*) FROM claim_states"
+        params: list = []
+        if status:
+            query += " WHERE status = ?"
+            params.append(status)
+        async with aiosqlite.connect(self.db_path) as db:
+            async with db.execute(query, params) as cursor:
+                row = await cursor.fetchone()
+        return int(row[0]) if row else 0
 
     async def append_audit(self, claim_id: str, event: dict) -> None:
         from datetime import datetime, timezone

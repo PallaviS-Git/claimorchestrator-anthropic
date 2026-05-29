@@ -1,0 +1,13 @@
+{
+  "claim": {
+    "claim_id": "CLM-INCOMPLETE-001",
+    "customer_id": "CUS-LOW",
+    "policy_type": "Auto",
+    "incident_description": "Unknown incident reported by phone",
+    "estimated_damage": 800,
+    "documents": []
+  },
+  "customer_history": {
+    "prior_claims_count": 0
+  }
+}
